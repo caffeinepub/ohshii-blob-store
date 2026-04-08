@@ -1,0 +1,24 @@
+{
+  "overview": "A production-ready blob storage canister on the Internet Computer, designed to hold ICO banner images and any file type for the OhShii Launcher. Features strict upload access control (whitelist + admin only), full audit history, and an admin dashboard protected by Internet Identity.",
+  "features": [
+    "Whitelisted inter-canister upload access control",
+    "Admin dashboard with Internet Identity auth",
+    "Blob metadata storage with ExternalBlob references",
+    "Canister registry management (approve/reject/revoke)",
+    "Upload history audit trail with search and filter",
+    "Storage management tab with usage stats and delete",
+    "Integration guide for external frontends",
+    "Cost estimation based on storage usage"
+  ],
+  "category": "storage-infrastructure",
+  "tags": [
+    "icp",
+    "blob-storage",
+    "canister",
+    "admin-dashboard",
+    "object-storage",
+    "access-control",
+    "ohshii"
+  ],
+  "last_updated": "2026-04-08T17:17:10.371Z"
+}

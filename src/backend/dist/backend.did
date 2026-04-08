@@ -1,0 +1,95 @@
+type _ImmutableObjectStorageRefillResult = 
+ record {
+   success: opt bool;
+   topped_up_amount: opt nat;
+ };
+type _ImmutableObjectStorageRefillInformation = record {
+                                                  proposed_top_up_amount:
+                                                   opt nat;};
+type _ImmutableObjectStorageCreateCertificateResult = 
+ record {
+   blob_hash: text;
+   method: text;
+ };
+type Timestamp = int;
+type StorageStats = 
+ record {
+   bytesByCanister: vec record {
+                          principal;
+                          nat;
+                        };
+   filesByCanister: vec record {
+                          principal;
+                          nat;
+                        };
+   totalBytes: nat;
+   totalFiles: nat;
+ };
+type ExternalBlob = blob;
+type CanisterStatus = 
+ variant {
+   approved;
+   pending;
+   rejected;
+   revoked;
+ };
+type CanisterEntry = 
+ record {
+   "principal": principal;
+   registeredAt: Timestamp;
+   status: CanisterStatus;
+   updatedAt: Timestamp;
+ };
+type BlobMetadata = 
+ record {
+   "blob": ExternalBlob;
+   filename: text;
+   id: BlobId;
+   mimeType: text;
+   sizeBytes: nat;
+   uploadedAt: Timestamp;
+   uploaderPrincipal: principal;
+ };
+type BlobId = text;
+service : {
+  _immutableObjectStorageBlobsAreLive: (hashes: vec blob) -> (vec bool) query;
+  _immutableObjectStorageBlobsToDelete: () -> (vec blob) query;
+  _immutableObjectStorageConfirmBlobDeletion: (blobs: vec blob) -> ();
+  _immutableObjectStorageCreateCertificate: (blobHash: text) ->
+   (_ImmutableObjectStorageCreateCertificateResult);
+  _immutableObjectStorageRefillCashier: (refillInformation:
+   opt _ImmutableObjectStorageRefillInformation) ->
+   (_ImmutableObjectStorageRefillResult);
+  _immutableObjectStorageUpdateGatewayPrincipals: () -> ();
+  approveCanister: (target: principal) -> (variant {
+                                             err: text;
+                                             ok;
+                                           });
+  deleteBlob: (id: BlobId) -> (variant {
+                                 err: text;
+                                 ok;
+                               });
+  getAdminPrincipal: () -> (principal) query;
+  getBlobMetadata: (id: BlobId) -> (opt BlobMetadata) query;
+  getRegisteredCanisters: () -> (vec CanisterEntry) query;
+  getStorageStats: () -> (StorageStats) query;
+  getUploadHistory: () -> (vec BlobMetadata) query;
+  initialize: (principal) -> ();
+  registerCanister: (target: principal) -> (variant {
+                                              err: text;
+                                              ok;
+                                            });
+  rejectCanister: (target: principal) -> (variant {
+                                            err: text;
+                                            ok;
+                                          });
+  revokeCanister: (target: principal) -> (variant {
+                                            err: text;
+                                            ok;
+                                          });
+  uploadBlob: (filename: text, mimeType: text, sizeBytes: nat, "blob":
+   ExternalBlob) -> (variant {
+                       err: text;
+                       ok: BlobMetadata;
+                     });
+}

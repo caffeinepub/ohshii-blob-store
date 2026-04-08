@@ -1,0 +1,47 @@
+// Version: 1.0.0
+type BlobId__166155737 = BlobId__932004873;
+type BlobId__932004873 = Text;
+type BlobMetadata__241279718 =
+  {
+    blob : ExternalBlob__246066408;
+    filename : Text;
+    id : BlobId__166155737;
+    mimeType : Text;
+    sizeBytes : Nat;
+    uploadedAt : Timestamp__404689164;
+    uploaderPrincipal : Principal
+  };
+type CanisterEntry__603809129 =
+  {
+    principal : Principal;
+    registeredAt : Timestamp__404689164;
+    status : CanisterStatus__849218620;
+    updatedAt : Timestamp__404689164
+  };
+type CanisterStatus__849218620 = {#approved; #pending; #rejected; #revoked};
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type ExternalBlob__246066408 = Blob;
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type Timestamp__301639476 = Int;
+type Timestamp__404689164 = Timestamp__301639476;
+actor {
+  stable var adminPrincipal : Principal;
+  stable var blobIdCounter : Nat;
+  stable canisters :
+    {
+      var root : Node__46230540<Principal, CanisterEntry__603809129>;
+      var size : Nat__490723111
+    };
+  stable metadataStore :
+    {
+      var root : Node__46230540<BlobId__166155737, BlobMetadata__241279718>;
+      var size : Nat__490723111
+    }
+};
