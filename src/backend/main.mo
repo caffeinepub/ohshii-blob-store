@@ -2,7 +2,9 @@ import Map "mo:core/Map";
 import MixinObjectStorage "mo:caffeineai-object-storage/Mixin";
 import Types "types/blob-storage";
 import BlobStorageApi "mixins/blob-storage-api";
+import Migration "migration";
 
+(with migration = Migration.run)
 actor {
   // Whitelist of registered canisters (principal → entry)
   let canisters = Map.empty<Principal, Types.CanisterEntry>();

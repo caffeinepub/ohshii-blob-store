@@ -7,15 +7,23 @@ import Storage "mo:caffeineai-object-storage/Storage";
 import Types "../types/blob-storage";
 
 module {
+  // Helper: check if principal is in the admin array
+  func isAdmin(adminPrincipals : [Principal], caller : Principal) : Bool {
+    for (a in adminPrincipals.vals()) {
+      if (Principal.equal(caller, a)) return true;
+    };
+    false;
+  };
+
   // --- Canister whitelist management ---
 
   public func registerCanister(
     canisters : Map.Map<Principal, Types.CanisterEntry>,
     caller : Principal,
-    adminPrincipal : Principal,
+    adminPrincipals : [Principal],
     target : Principal,
   ) : { #ok; #err : Text } {
-    if (not Principal.equal(caller, adminPrincipal)) {
+    if (not isAdmin(adminPrincipals, caller)) {
       return #err("Unauthorized: only admin can register canisters");
     };
     if (canisters.containsKey(target)) {
@@ -35,10 +43,10 @@ module {
   public func approveCanister(
     canisters : Map.Map<Principal, Types.CanisterEntry>,
     caller : Principal,
-    adminPrincipal : Principal,
+    adminPrincipals : [Principal],
     target : Principal,
   ) : { #ok; #err : Text } {
-    if (not Principal.equal(caller, adminPrincipal)) {
+    if (not isAdmin(adminPrincipals, caller)) {
       return #err("Unauthorized: only admin can approve canisters");
     };
     switch (canisters.get(target)) {
@@ -53,10 +61,10 @@ module {
   public func rejectCanister(
     canisters : Map.Map<Principal, Types.CanisterEntry>,
     caller : Principal,
-    adminPrincipal : Principal,
+    adminPrincipals : [Principal],
     target : Principal,
   ) : { #ok; #err : Text } {
-    if (not Principal.equal(caller, adminPrincipal)) {
+    if (not isAdmin(adminPrincipals, caller)) {
       return #err("Unauthorized: only admin can reject canisters");
     };
     switch (canisters.get(target)) {
@@ -71,10 +79,10 @@ module {
   public func revokeCanister(
     canisters : Map.Map<Principal, Types.CanisterEntry>,
     caller : Principal,
-    adminPrincipal : Principal,
+    adminPrincipals : [Principal],
     target : Principal,
   ) : { #ok; #err : Text } {
-    if (not Principal.equal(caller, adminPrincipal)) {
+    if (not isAdmin(adminPrincipals, caller)) {
       return #err("Unauthorized: only admin can revoke canisters");
     };
     switch (canisters.get(target)) {
@@ -97,9 +105,9 @@ module {
   public func isAuthorizedUploader(
     canisters : Map.Map<Principal, Types.CanisterEntry>,
     caller : Principal,
-    adminPrincipal : Principal,
+    adminPrincipals : [Principal],
   ) : Bool {
-    if (Principal.equal(caller, adminPrincipal)) {
+    if (isAdmin(adminPrincipals, caller)) {
       return true;
     };
     switch (canisters.get(caller)) {
@@ -150,10 +158,10 @@ module {
   public func deleteBlob(
     metadataStore : Map.Map<Types.BlobId, Types.BlobMetadata>,
     caller : Principal,
-    adminPrincipal : Principal,
+    adminPrincipals : [Principal],
     id : Types.BlobId,
   ) : { #ok; #err : Text } {
-    if (not Principal.equal(caller, adminPrincipal)) {
+    if (not isAdmin(adminPrincipals, caller)) {
       return #err("unauthorized");
     };
     if (not metadataStore.containsKey(id)) {
